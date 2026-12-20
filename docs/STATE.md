@@ -3,24 +3,25 @@
 
 **Objectif** : page web (PWA) pour noter chaque soir les maux de tête et leur contexte, en quelques gestes sur Android. Les saisies alimentent un Google Sheet privé, puis un rapport pour le neurologue. Gratuit.
 
-**Phase** : application complète en service (MIG-D13). Essai réel à partir du 2026-12-20.
+**Phase** : essai réel en cours sur le Pixel 10 depuis le 2026-12-20 (MIG-D13).
 
 ## ✅ Acquis
 - Page complète `site/` : soirée, crise, Mes jours (remplir, corriger, supprimer), réglages, import CSV, hors ligne
 - Rapport pour le neurologue sur une période au choix
-- Relais `apps-script/Code.gs` installé et à jour (écriture, suppression), connexion testée sur le Pixel 9
+- Relais `apps-script/Code.gs` installé et à jour (écriture, suppression), tableau nettoyé, clé retirée du Pixel 9
+- Page installée et réglée sur le Pixel 10, remise à l'utilisatrice
 - 38 tests `node --test` ; parcours vérifiés en navigateur ; publication GitHub Actions après tests
 
 ## 🚧 En cours
-- Remise du téléphone configuré à l'utilisatrice (Pixel 10)
+- Première semaine d'essai réel
 
 ## ➡️ 3 prochaines actions
-1. Nettoyer le tableau (lignes de test) et retirer la clé du Pixel 9
-2. Installer et régler la page sur le Pixel 10 : connexion, médicaments, fond, règles, micro
-3. Une semaine d'essai réel : vérifier que les lignes arrivent, noter les gênes, puis corrections
+1. Vérifier dans le tableau que les lignes du soir arrivent
+2. Noter les gênes de la première semaine
+3. Corriger d'après ces retours, puis préparer un premier rapport
 
 ## 🙋 Ce qui attend le porteur du projet
-- Étapes 1 et 2 ci-dessus
+- Vérifier le tableau après les premiers soirs
 - Remonter les retours de la première semaine
 
 ## ⚖️ Décisions actives
