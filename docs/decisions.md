@@ -17,3 +17,4 @@ MIG-D01 à MIG-D10 ont été prises pendant le cadrage, avant le dépôt : elles
 | MIG-D10 | cadrage | Dose habituelle fixée dans les réglages ; un geste = une prise | |
 | MIG-D11 | 2026-12-20 | Google Sheet et Apps Script dans le compte du porteur du projet (le brief disait : compte de l'utilisatrice) | Choix du porteur du projet, qui gère l'installation et le relais |
 | MIG-D12 | 2026-12-20 | Étape 0 testée sur un Pixel 9, puis vérifiée sur le Pixel 10 | Téléphone du porteur du projet ; même marque, taille voisine, écart jugé faible |
+| MIG-D13 | 2026-12-20 | Urgence : étapes 0 à 4 construites le même jour, sans arrêt de validation entre les étapes ; validation par l'usage réel dès le soir. Plusieurs publications dans la journée | Demande du porteur du projet : besoin immédiat de noter les maux de tête |

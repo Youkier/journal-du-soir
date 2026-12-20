@@ -3,39 +3,41 @@
 
 **Objectif** : page web (PWA) pour noter chaque soir les maux de tête et leur contexte, en quelques gestes sur Android. Les saisies alimentent un Google Sheet privé, puis un rapport mensuel pour la consultation. Gratuit.
 
-**Phase** : tous les écrans validés, prêt à construire. Téléphone de référence : Pixel 10.
+**Phase** : toutes les étapes construites le même jour (MIG-D13). Mise en service réelle dès ce soir, en essai.
 
 ## ✅ Acquis
-- Cahier des charges complet : `docs/brief.md`
-- Écrans validés un par un : 7 écrans principaux, 4 petits écrans et un exemple de rapport fictif, dans `docs/maquette/`
+- Cahier des charges `docs/brief.md`, écrans validés `docs/maquette/`
+- Page complète dans `site/` : accueil, écrans 2 à 4, remarque dictée, fin, crise, Mes jours, réglages, rapport du mois, import CSV, hors ligne
+- Relais `apps-script/Code.gs` (clé, validation, une ligne par jour, écriture seule), installé dans le compte du porteur du projet
+- 33 tests `node --test` (dates, cycle, rapport, CSV, relais) ; parcours complet vérifié dans un navigateur en taille téléphone
+- Publication par GitHub Actions, tests obligatoires avant publication
 
 ## 🚧 En cours
-- Étape 0 à démarrer
+- Premier essai réel sur le Pixel 9, puis sur le Pixel 10
 
 ## ➡️ 3 prochaines actions
-1. Étape 0 : dictée, envoi d'une ligne fictive, sélecteur d'heure et mode avion, testés sur un Pixel 9, puis vérifiés sur le Pixel 10
-2. Étape 1 : saisie locale (accueil, écrans 2 à 4, remarque, réglages, raccourci de crise)
-3. Étape 2 : envoi au tableau, puis une semaine d'essai réel
+1. Sur le téléphone : régler la connexion, « Tester », noter la soirée ; vérifier la ligne dans le tableau
+2. Contrôler les 4 points de l'étape 0 : dictée, envoi, sélecteur d'heure, mode avion (page installée)
+3. Une semaine d'essai réel, puis corrections
 
 ## 🙋 Ce qui attend le porteur du projet
-- Créer le Google Sheet (accès « Limité ») et déployer le script, guidé pendant l'étape 0
-- Essayer l'étape 0 sur le téléphone et valider
-
-## ⏭️ Ensuite
-- Étape 3 : Mes jours (calendrier, jours oubliés, correction) ; étape 4 : rapport du mois
+- Coller l'adresse `/exec` et la clé dans Réglages → Connexion au tableau, puis « Tester »
+- Ajouter les médicaments et le traitement de fond dans les réglages
+- Installer la page (Chrome → Ajouter à l'écran d'accueil)
 
 ## ⚖️ Décisions actives
 - MIG-D01 — Page GitHub Pages + Google Sheet via Apps Script, tout gratuit
 - MIG-D03 — Aucune donnée personnelle dans le dépôt : clé, adresse du relais et médicaments réglés sur le téléphone ; relais en écriture seule
 - MIG-D04 — Jour de la semaine déduit de la date ; jour du cycle compté depuis les débuts de règles
-- MIG-D05 — Saisie tactile, dictée réservée à la remarque, pas d'IA dans la page (remplace MIG-D02)
-- MIG-D06 — Une ligne par jour, modifiable ; copie gardée sur le téléphone pour le calendrier et les jours oubliés
-- MIG-D07 — Rapport mensuel : chiffres calculés par la page, partie « À vérifier » préparée à part avec Claude, sans diagnostic
-- MIG-D08 — La routine du soir est le parcours principal ; la saisie en crise est un raccourci facultatif
-- MIG-D09 — Données ajoutées pour le neurologue : autre mal de tête, gêne, signes avant la douleur, traitement de fond jour par jour ; fatigue retirée ; sommeil et stress de 1 à 5
+- MIG-D05 — Saisie tactile, dictée réservée à la remarque, pas d'IA dans la page
+- MIG-D06 — Une ligne par jour, modifiable ; copie gardée sur le téléphone
+- MIG-D07 — Rapport : chiffres calculés par la page, « À vérifier » préparé à part, sans diagnostic
+- MIG-D08 — Routine du soir = parcours principal ; crise = raccourci facultatif
+- MIG-D09 — Données pour le neurologue (autre mal de tête, gêne, signes avant, fond) ; sommeil et stress 1 à 5
 - MIG-D10 — Dose habituelle fixée dans les réglages ; un geste = une prise
 - MIG-D11 — Google Sheet et Apps Script dans le compte du porteur du projet
-- MIG-D12 — Étape 0 testée sur un Pixel 9, puis vérifiée sur le Pixel 10
+- MIG-D12 — Essais sur un Pixel 9, puis vérification sur le Pixel 10
+- MIG-D13 — Urgence : étapes 0 à 4 construites d'un coup, validation par l'usage réel
 
 ## ❓ Questions ouvertes
-- Envoi vers Apps Script depuis Chrome mobile : possible directement, ou relais Cloudflare nécessaire ? (étape 0)
+- Envoi direct de Chrome mobile vers Apps Script : à confirmer par « Tester » (sinon relais Cloudflare)

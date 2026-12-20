@@ -1,0 +1,84 @@
+/* Rapport du mois : page A4 claire, à imprimer ou enregistrer en PDF. */
+body.mode-rapport { background: #E9ECEA; }
+.r-page { max-width: 820px; margin: 0 auto; padding: 12px; }
+.r-outils {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 8px 0 12px; color: var(--fond);
+}
+.r-nav { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #1C211F; }
+.r-bouton {
+  min-height: 48px; min-width: 48px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #6B746F;
+  background: #FFFFFF; color: #1C211F; font-size: 17px;
+}
+.r-bouton.fort { background: #1C211F; color: #FFFFFF; border-color: #1C211F; font-weight: 700; }
+.r-bouton:disabled { opacity: 0.4; }
+
+.rapport {
+  background: #FFFFFF; color: #1C211F; padding: 40px 44px; font-size: 15px; line-height: 1.45;
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+.rapport h1 { font-size: 30px; margin: 0; }
+.rapport h2 { font-size: 18px; margin: 0 0 10px; }
+.rapport h3 { font-size: 17px; margin: 0 0 8px; }
+.rapport p { margin: 0 0 4px; }
+.r-entete { border-bottom: 2px solid #1C211F; padding-bottom: 14px; }
+.r-sous { font-size: 17px; color: #4A524E; margin-top: 4px; }
+.r-chiffres { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding: 16px 0; border-bottom: 1px solid #C9CFCB; }
+.r-chiffres strong { display: block; font-size: 30px; line-height: 1.1; }
+.r-chiffres span { font-size: 14px; color: #3B4340; }
+.rapport section { padding: 16px 0; border-bottom: 1px solid #C9CFCB; }
+.rapport section:last-child { border-bottom: 0; }
+
+.r-calendrier { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.r-calendrier .tete { font-size: 13px; color: #4A524E; }
+.r-calendrier .jour {
+  min-height: 46px; border: 1px solid #A9B1AC; border-radius: 6px; padding: 3px 5px;
+  display: flex; flex-direction: column; justify-content: space-between; font-size: 12px;
+}
+.r-calendrier .jour.vide { border: 0; }
+.r-calendrier .jour.futur { border-color: #E1E5E2; color: #9AA29E; }
+.r-calendrier .jour.non-note { border-style: dashed; color: #5D6661; }
+.r-calendrier .jour.migraine { background: #7B3F14; border-color: #7B3F14; color: #FFFFFF; }
+.r-calendrier .jour.autre { background: #EDD3BB; border-color: #C99F7E; color: #2A1B10; }
+.r-calendrier .haut, .r-calendrier .bas { display: flex; justify-content: space-between; align-items: baseline; gap: 2px; }
+.r-calendrier .bas strong { font-size: 17px; }
+.r-calendrier .med { font-weight: 700; font-size: 11px; }
+.r-legende { font-size: 13px; color: #4A524E; margin-top: 8px !important; }
+
+.r-graphes { display: grid; grid-template-columns: 0.8fr 1.2fr 1fr; gap: 24px; }
+.barres { display: flex; align-items: flex-end; gap: 4px; border-bottom: 1.5px solid #1C211F; min-height: 104px; }
+.colonne { flex: 1; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; position: relative; }
+.colonne .valeur { text-align: center; font-weight: 700; font-size: 13px; }
+.colonne .barre { background: #A0571F; min-height: 0; }
+.colonne .etiquette {
+  position: absolute; top: 100%; left: 0; right: 0; text-align: center; font-size: 12px; color: #3B4340; padding-top: 4px; line-height: 1.2;
+}
+.marque-incomplet { display: block; font-size: 10px; color: #7B3F14; }
+.graphe p { margin-top: 44px !important; font-size: 14px; }
+
+.r-trois { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.r-verifier textarea {
+  width: 100%; min-height: 110px; background: #FFFFFF; color: #1C211F; border: 1.5px solid #A9B1AC;
+  border-radius: 8px; font-size: 15px; padding: 10px 12px; color-scheme: light;
+}
+.seulement-imprime { display: none; white-space: pre-wrap; }
+
+@media (max-width: 640px) {
+  .rapport { padding: 20px 16px; }
+  .r-chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .r-graphes, .r-trois { grid-template-columns: 1fr; }
+}
+
+@page { size: A4; margin: 12mm; }
+@media print {
+  body.mode-rapport, html { background: #FFFFFF; }
+  .pas-imprime { display: none !important; }
+  .seulement-imprime { display: block; }
+  .r-page { max-width: none; padding: 0; }
+  .rapport { padding: 0; font-size: 12.5px; }
+  .r-chiffres { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .r-graphes { grid-template-columns: 0.8fr 1.2fr 1fr; }
+  .r-trois { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rapport section { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
