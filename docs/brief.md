@@ -19,7 +19,7 @@ Une page web installable sur Android (PWA) pour noter chaque soir les maux de t�
 | `site/` sur GitHub Pages (via GitHub Actions) | La page. HTML, CSS, JavaScript sans framework, modules ES |
 | Stockage du téléphone (IndexedDB) | Copie de tous les jours notés, file d'attente d'envoi, réglages |
 | `apps-script/Code.gs` (Google Apps Script) | Relais : vérifie la clé, écrit dans le tableau |
-| Google Sheet, dans le compte de l'utilisatrice | Sauvegarde et source pour l'analyse |
+| Google Sheet, dans le compte du porteur du projet | Sauvegarde et source pour l'analyse |
 
 Le relais **écrit et ne lit jamais** : aucune réponse ne contient de donnée du tableau.
 
@@ -171,7 +171,7 @@ Phrases automatiques **factuelles** seulement, avec les nombres (« 4 des 8 migr
 
 Une étape à la fois. À la fin de chacune : tests au vert, démonstration, **arrêt pour validation**, puis `/journal`.
 
-**Étape 0 : test technique, avant tout développement.** Une page minimale et un relais minimal, essayés sur le Pixel 10, dans Chrome puis une fois la page installée :
+**Étape 0 : test technique, avant tout développement.** Une page minimale et un relais minimal, essayés sur un Pixel 9 (téléphone du porteur du projet, même marque et taille voisine), dans Chrome puis une fois la page installée, puis vérifiés sur le Pixel 10 :
 
 1. dicter une phrase en français avec `SpeechRecognition` (`fr-FR`) ;
 2. envoyer une ligne fictive au relais en POST `text/plain`, et **lire la réponse** ;

@@ -13,7 +13,7 @@
 - Étape 0 à démarrer
 
 ## ➡️ 3 prochaines actions
-1. Étape 0 : dictée, envoi d'une ligne fictive, sélecteur d'heure et mode avion, testés sur le Pixel 10
+1. Étape 0 : dictée, envoi d'une ligne fictive, sélecteur d'heure et mode avion, testés sur un Pixel 9, puis vérifiés sur le Pixel 10
 2. Étape 1 : saisie locale (accueil, écrans 2 à 4, remarque, réglages, raccourci de crise)
 3. Étape 2 : envoi au tableau, puis une semaine d'essai réel
 
@@ -34,6 +34,8 @@
 - MIG-D08 — La routine du soir est le parcours principal ; la saisie en crise est un raccourci facultatif
 - MIG-D09 — Données ajoutées pour le neurologue : autre mal de tête, gêne, signes avant la douleur, traitement de fond jour par jour ; fatigue retirée ; sommeil et stress de 1 à 5
 - MIG-D10 — Dose habituelle fixée dans les réglages ; un geste = une prise
+- MIG-D11 — Google Sheet et Apps Script dans le compte du porteur du projet
+- MIG-D12 — Étape 0 testée sur un Pixel 9, puis vérifiée sur le Pixel 10
 
 ## ❓ Questions ouvertes
 - Envoi vers Apps Script depuis Chrome mobile : possible directement, ou relais Cloudflare nécessaire ? (étape 0)

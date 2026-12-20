@@ -1,6 +1,6 @@
 ---
 name: journal
-description: Clôturer une séance. Réécrit docs/STATE.md, coche PLAN.md, consigne les décisions dans le journal du dépôt avec un identifiant, puis pousse une entrée de Journal et l'ÉTAT dans Notion. À utiliser quand le porteur du projet tape /journal, dit « journalise », « on s'arrête là », ou quand /reprise signale des commits non journalisés. À faire avant le git push de fin de séance.
+description: Clôturer une séance. Réécrit docs/STATE.md, consigne les décisions dans le journal du dépôt avec un identifiant, puis pousse une entrée de Journal et l'ÉTAT dans Notion. À utiliser quand le porteur du projet tape /journal, dit « journalise », « on s'arrête là », ou quand /reprise signale des commits non journalisés. À faire avant le git push de fin de séance.
 ---
 
 # /journal : clôturer la séance
@@ -17,7 +17,7 @@ L'ID du projet et les journaux de décisions sont dans le `CLAUDE.md` du dépôt
 
 Une décision = un choix qui contraint la suite (architecture, outil, règle de calcul, périmètre, abandon d'une piste), pas un détail d'implémentation.
 - Numéroter `<ID>-Dnn` à la suite du plus grand numéro présent dans le STATE ; noter « remplace <ID>-Dnn » le cas échéant.
-- **Le journal du dépôt reste la référence** (`docs/decisions.md`, ou `docs/decisions-produit.md` pour le volet produit de DS3, selon la règle de `CLAUDE.md`). Y ajouter la ligne au format existant (date, décision, raison), en préfixant par l'identifiant.
+- **Le journal du dépôt reste la référence** (`docs/decisions.md`). Y ajouter la ligne au format existant (date, décision, raison), en préfixant par l'identifiant.
 
 ## 3. Réécrire `docs/STATE.md`
 
@@ -25,7 +25,7 @@ C'est une **réécriture**, pas un ajout : même gabarit, 45 lignes au plus, « 
 - Retirer ce qui est fini de « En cours » et « Prochaines actions » ; mettre à jour « Ce qui t'attend ».
 - « Décisions actives » : seulement celles en vigueur (ID + une ligne). Une décision remplacée disparaît du STATE.
 - Pas de récit : l'historique va dans le Journal Notion et dans git.
-- Cocher dans `PLAN.md` ce qui est fini (avec la date), comme d'habitude.
+- Les étapes sont au point 8 de `docs/brief.md` : ne pas le cocher, l'avancement vit dans le STATE.
 
 ## 4. Notion
 
@@ -34,7 +34,7 @@ Base **📓 Journal** (data source dans `~/.claude/CLAUDE.md`) — une entrée :
 |---|---|
 | Titre | 4 à 8 mots : ce qui a été accompli |
 | Date | aujourd'hui |
-| Projet | l'ID (DS3, WGF) |
+| Projet | MIG |
 | Source | Claude Code |
 | Type | Dev · Design · Cadrage · Test · Bug · Jalon |
 | Fait | 3 à 5 puces |
@@ -50,7 +50,7 @@ Page projet : remplacer le corps par le nouveau STATE (garder l'encadré 📌 en
 
 ## 5. Commit et compte rendu
 
-- Commit `docs: journal <date> — <titre>` (STATE.md, PLAN.md, journal des décisions). Le `git push` reste celui de fin de séance, avec l'accord du porteur du projet.
+- Commit `docs: journal <date> — <titre>` (STATE.md, journal des décisions). Le `git push` reste celui de fin de séance, avec l'accord du porteur du projet.
 - Répondre en 4 lignes au plus : titre de l'entrée, décisions créées, prochaine action, état de la synchro Notion.
 
 Rien de secret dans Notion : pas de clé, de jeton, d'adresse de service, ni de valeur de `.env` / `.dev.vars`.

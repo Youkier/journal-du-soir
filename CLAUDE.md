@@ -19,7 +19,7 @@ Page web (PWA) de suivi quotidien des migraines, en français, pour une seule ut
 - Expliquer au porteur du projet ses actions manuelles (Google Sheet, Apps Script, GitHub) une par une, avec la raison de chacune.
 
 ## Suivi du projet
-- **ID projet : MIG**. Décisions numérotées MIG-Dnn. Prochain numéro libre : MIG-D11.
+- **ID projet : MIG**. Décisions numérotées MIG-Dnn. Prochain numéro libre : MIG-D13. Journal des décisions : `docs/decisions.md`.
 - **ÉTAT courant : `docs/STATE.md`** (45 lignes au plus). C'est la première source à croire.
 - Adresses Notion (page projet, bases 📓 Journal et 📦 Livrables) : dans le fichier personnel `~/.claude/CLAUDE.md`, hors dépôt. **Ne jamais écrire d'adresse Notion dans ce dépôt (il est public).**
 - Début de séance : `/reprise`. Fin de séance : `/journal`, toujours, même pour une séance courte.
