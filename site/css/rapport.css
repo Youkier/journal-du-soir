@@ -82,3 +82,16 @@ body.mode-rapport { background: #E9ECEA; }
   .rapport section { break-inside: avoid; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Choix de la période */
+.r-outils { flex-direction: column; align-items: stretch; }
+.r-ligne { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+.r-ligne > .r-bouton { flex: 1; }
+.r-titre-outils { font-weight: 700; color: #1C211F; margin-top: 4px; }
+.r-bouton.actif { background: #A0571F; border-color: #A0571F; color: #FFFFFF; font-weight: 700; }
+.r-date { flex: 1; display: flex; flex-direction: column; gap: 4px; color: #1C211F; font-size: 15px; }
+.r-date input { min-height: 48px; border-radius: 12px; border: 1.5px solid #6B746F; background: #FFFFFF; color: #1C211F; color-scheme: light; padding: 0 10px; font-size: 17px; }
+.r-bloc-mois + .r-bloc-mois { margin-top: 14px; }
+.r-bloc-mois h3 { margin: 0 0 6px; }
+.r-calendrier .jour.hors { border-color: #EEF0EE; color: #C3C9C5; }
+@media print { .r-bloc-mois { break-inside: avoid; } }

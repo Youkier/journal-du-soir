@@ -150,6 +150,14 @@ export function nouveauJour(date) {
   };
 }
 
+/** Vrai si rien n'est noté pour ce jour (ni réponse, ni crise, ni remarque). */
+export function jourVide(jour, regles = []) {
+  if (!jour || jour.supprime) return true;
+  if ((regles || []).includes(jour.date)) return false;
+  const l = versLigne(jour, regles);
+  return COLONNES.every((c) => ['date', 'jour_semaine', 'jour_cycle', 'cree_le', 'modifie_le'].includes(c) || l[c] === '');
+}
+
 /** Texte d'une prise : « Nom, dose (type) HH:MM ». */
 export function textePrise(p) {
   const type = TYPES_MEDICAMENT[p.type] || TYPES_MEDICAMENT.autre;

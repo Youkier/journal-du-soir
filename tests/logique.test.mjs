@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   COLONNES, ajouterJours, changerMal, commeDHabitude, dateValide, derniereMigraineDetaillee, ecartJours,
   jourCycle, jourPropose, jourSemaine, joursOublies, libelleDate, momentDepuisHeure, nettoyerNom,
-  nouveauJour, partiesParis, textePrise, versLigne,
+  jourVide, nouveauJour, partiesParis, textePrise, versLigne,
 } from '../site/js/logique.mjs';
 
 const A = { med_id: 'a', nom: 'Médicament A', dose: '1 comprimé', type: 'triptan' };
@@ -150,4 +150,14 @@ test('passer à « non » efface la migraine mais garde les prises', () => {
 
 test('noms nettoyés : pas de séparateur « ; »', () => {
   assert.equal(nettoyerNom('  Médicament ; B \n'), 'Médicament B');
+});
+
+test('jour vide : rien à supprimer', () => {
+  assert.equal(jourVide(undefined), true);
+  assert.equal(jourVide(nouveauJour('2026-12-19')), true);
+  assert.equal(jourVide({ ...nouveauJour('2026-12-19'), supprime: true, mal_de_tete: 'non' }), true);
+  assert.equal(jourVide({ ...nouveauJour('2026-12-19'), mal_de_tete: 'non' }), false);
+  assert.equal(jourVide({ ...nouveauJour('2026-12-19'), intensite: 4 }), false, 'saisie de crise');
+  assert.equal(jourVide({ ...nouveauJour('2026-12-19'), remarque: 'x' }), false);
+  assert.equal(jourVide(nouveauJour('2026-12-19'), ['2026-12-19']), false, 'début de règles');
 });

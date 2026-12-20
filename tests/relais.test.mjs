@@ -18,6 +18,7 @@ function relais() {
       setNumberFormats: () => {},
     }),
     setFrozenRows: () => {},
+    deleteRow: (r) => { lignes.splice(r - 1, 1); },
   };
   let creee = false;
   const ctx = {
@@ -96,4 +97,20 @@ test('une ligne complète, produite par la page, est acceptée', () => {
   }, ['2028-02-01']);
   assert.deepEqual(r.post({ cle: CLE, action: 'jour', jour: l }), { ok: true, date: '2028-02-29', resultat: 'ecrit' });
   assert.equal(r.lignes[1][2], 29);
+});
+
+test('suppression d’un jour saisi par erreur', () => {
+  const r = relais();
+  r.post({ cle: CLE, action: 'jour', jour: ligne() });
+  r.post({ cle: CLE, action: 'jour', jour: { ...ligne(), date: '2026-12-18', jour_semaine: 'vendredi' } });
+  assert.equal(r.lignes.length, 3);
+  const mauvaiseCle = r.post({ cle: 'x', action: 'supprimer', date: '2026-12-19', modifie_le: '2026-12-19T22:00:00.000Z' });
+  assert.deepEqual(mauvaiseCle, { ok: false, erreur: 'cle' });
+  // Une suppression plus ancienne que la ligne ne l'efface pas
+  assert.equal(r.post({ cle: CLE, action: 'supprimer', date: '2026-12-19', modifie_le: '2026-12-19T19:00:00.000Z' }).resultat, 'deja_plus_recent');
+  assert.deepEqual(r.post({ cle: CLE, action: 'supprimer', date: '2026-12-19', modifie_le: '2026-12-19T22:00:00.000Z' }), { ok: true, date: '2026-12-19', resultat: 'supprime' });
+  assert.equal(r.lignes.length, 2);
+  assert.equal(r.lignes[1][0], '2026-12-18');
+  assert.equal(r.post({ cle: CLE, action: 'supprimer', date: '2026-12-19', modifie_le: '2026-12-19T22:00:00.000Z' }).resultat, 'absent');
+  assert.deepEqual(r.post({ cle: CLE, action: 'supprimer', date: '2026-13-01', modifie_le: '2026-12-19T22:00:00.000Z' }), { ok: false, erreur: 'donnees' });
 });

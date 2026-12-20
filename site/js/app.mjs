@@ -2,17 +2,17 @@
 import {
   TYPES_MEDICAMENT, ajouterJours, changerMal, commeDHabitude, derniereMigraineDetaillee, estNote,
   heureParis, jourCycle, jourPropose, jourSemaine, joursOublies, libelleDate, majuscule, MOIS,
-  momentDepuisHeure, nettoyerNom, nouveauJour, partiesParis,
+  jourVide, momentDepuisHeure, nettoyerNom, nouveauJour, partiesParis,
 } from './logique.mjs';
-import { TRANCHES, cleMois, moisPrecedent, moisSuivant, rapportMois } from './rapport.mjs';
+import { TRANCHES, moisPrecedent, moisSuivant, periodePreparee, rapportPeriode } from './rapport.mjs';
 import { joursDepuisCSV } from './csv.mjs';
 import * as db from './stockage.mjs';
-import { RE_RELAIS, envoyer, relaisRegle, surEtat, tester } from './envoi.mjs';
+import { envoyer, relaisRegle, surEffacement, surEtat, tester } from './envoi.mjs';
 
 const app = document.getElementById('app');
 const S = {
   reglages: null, jours: new Map(), ecran: { nom: 'accueil', date: null }, origine: 'accueil',
-  etat: { code: 'inconnu', attente: 0 }, vueMois: null, choisi: null, rapportMois: null,
+  etat: { code: 'inconnu', attente: 0 }, vueMois: null, choisi: null, periode: null,
   formMedoc: null, connexionOuverte: false, messageConnexion: null, messageImport: null,
   crise: { ajouts: [], rien: false }, erreurStockage: false,
 };
@@ -70,7 +70,7 @@ function boutonChoix(libelle, actif, auClic, classe = '', etiquette = null) {
 // ---------- Données ----------
 
 const aujourdhui = () => partiesParis().date;
-const jour = (date) => S.jours.get(date) || nouveauJour(date);
+const jour = (date) => { const j = S.jours.get(date); return j && !j.supprime ? j : nouveauJour(date); };
 const medicamentsActifs = () => S.reglages.medicaments.filter((m) => !m.supprime);
 const fondActif = () => Boolean(S.reglages.fond.nom && S.reglages.fond.demander);
 
@@ -82,6 +82,7 @@ function enregistrerDansFile(action) {
 function sauverJour(j, { rendre = true } = {}) {
   const maintenant = new Date().toISOString();
   const n = { ...j, modifie_le: maintenant, cree_le: j.cree_le || maintenant, envoi: 'attente' };
+  delete n.supprime;
   S.jours.set(n.date, n);
   enregistrerDansFile(() => db.ecrireJour(n));
   planifierEnvoi();
@@ -100,7 +101,17 @@ function sauverReglages() {
 
 /** Les règles ont changé à partir d'une date : les jours suivants sont recalculés et renvoyés. */
 function reglesChangees(depuis) {
-  for (const j of [...S.jours.values()]) if (j.date >= depuis) sauverJour(j, { rendre: false });
+  for (const j of [...S.jours.values()]) if (j.date >= depuis && !j.supprime) sauverJour(j, { rendre: false });
+}
+
+/** Nouvelle adresse de relais : tous les jours repartent vers le nouveau tableau. */
+function renvoyerTout() {
+  for (const j of [...S.jours.values()]) {
+    if (j.supprime) continue;
+    const n = { ...j, envoi: 'attente' };
+    S.jours.set(n.date, n);
+    enregistrerDansFile(() => db.ecrireJour(n));
+  }
 }
 
 function planifierEnvoi(delai = 1500) {
@@ -176,6 +187,7 @@ function texteEtat() {
   const e = S.etat;
   if (S.erreurStockage) return { texte: 'Le téléphone n’a pas pu enregistrer. Ne ferme pas la page et réessaie.', alerte: true };
   if (e.code === 'cle') return { texte: 'Clé refusée par le tableau : vérifie la connexion dans les réglages. Tes saisies restent sur le téléphone.', alerte: true };
+  if (e.code === 'relais_ancien') return { texte: 'Une suppression attend : mets à jour le script du tableau (Déployer → Gérer les déploiements → Nouvelle version).', alerte: true };
   if (e.code === 'refuse') return { texte: 'Le tableau a refusé un envoi. Tes saisies restent sur le téléphone.', alerte: true };
   if (!e.attente) return { texte: e.code === 'ok' && S.ecran.nom === 'fini' ? 'Enregistré et envoyé au tableau.' : '', alerte: false };
   if (e.code === 'non_regle') return { texte: 'Enregistré sur le téléphone. Connexion au tableau à régler.', alerte: false };
@@ -253,7 +265,7 @@ function ecranAccueil() {
   const prop = jourPropose();
   const auj = prop.aujourdhui;
   const date = S.ecran.date || prop.date;
-  const j = S.jours.get(date);
+  const j = S.jours.has(date) && !S.jours.get(date).supprime ? S.jours.get(date) : null;
   const cycle = jourCycle(date, S.reglages.regles);
   const oublies = joursOublies([...S.jours.values()], S.reglages.premiere, auj).length;
   S.origine = 'accueil';
@@ -591,7 +603,6 @@ function ecranJours() {
   const decalage = (new Date(Date.UTC(annee, mois - 1, 1)).getUTCDay() + 6) % 7;
   const nb = new Date(Date.UTC(annee, mois, 0)).getUTCDate();
   const oublies = new Set(joursOublies([...S.jours.values()], S.reglages.premiere, auj));
-  const estCourant = annee === ya && mois === ma;
   S.origine = 'jours';
 
   const cases = [];
@@ -629,13 +640,15 @@ function ecranJours() {
       ? ({ non: 'Pas de douleur', migraine: 'Migraine', autre: 'Autre mal de tête' }[j.mal_de_tete] + (j.intensite && j.mal_de_tete !== 'non' ? `, ${j.intensite}/10` : '') + '. Touche ta réponse pour compléter, ou une autre pour corriger.')
       : 'Pas encore noté. As-tu eu mal à la tête ?';
     const b = (v, l, c) => h('button', { type: 'button', class: `choix ${c}`, 'aria-pressed': String(Boolean(note && j.mal_de_tete === v)), onclick: () => choisirMal(d, v) }, l);
+    const effacable = !jourVide(S.jours.get(d), S.reglages.regles);
     panneau = h('div', { class: 'panneau' },
-      h('div', { class: 'titre' }, majuscule(libelleDate(d))),
+      h('div', { class: 'entete' },
+        h('div', { class: 'titre' }, majuscule(libelleDate(d))),
+        effacable ? h('button', { type: 'button', class: 'supprimer', onclick: () => supprimerJourSaisi(d) }, 'Supprimer') : null),
       h('div', { class: 'discret' }, resume),
       h('div', { class: 'grille g3' }, b('non', 'Non', 'non'), b('migraine', 'Migraine', 'migraine'), b('autre', 'Autre mal de tête', '')));
   }
 
-  const moisRapport = estCourant ? moisPrecedent(annee, mois) : { annee, mois };
   const suivant = moisSuivant(annee, mois);
   const peutSuivant = suivant.annee < ya || (suivant.annee === ya && suivant.mois <= ma);
 
@@ -650,8 +663,25 @@ function ecranJours() {
       h('div', { class: 'petit discret' }, 'Orange : migraine. Brun : autre mal de tête. Pointillés : jour oublié. Touche un jour pour le remplir ou le corriger.'),
       panneau),
     h('button', {
-      type: 'button', class: 'carte-lien', onclick: () => { S.rapportMois = moisRapport; aller('rapport'); },
-    }, h('span', null, h('strong', null, `Rapport de ${MOIS[moisRapport.mois - 1]}`), h('span', { class: 'discret' }, 'Pour le neurologue')), icone('droite')));
+      type: 'button', class: 'carte-lien', onclick: () => aller('rapport'),
+    }, h('span', null, h('strong', null, 'Rapport pour le neurologue'), h('span', { class: 'discret' }, 'Choisis la période')), icone('droite')));
+}
+
+async function supprimerJourSaisi(date) {
+  const ok = await confirmer(`Supprimer tout ce qui est noté pour ${libelleDate(date)} ? La ligne sera aussi retirée du tableau.`, 'Supprimer ce jour', 'Garder');
+  if (!ok) return;
+  if (S.reglages.regles.includes(date)) {
+    S.reglages.regles = S.reglages.regles.filter((x) => x !== date);
+    sauverReglages();
+    reglesChangees(date);
+  }
+  // Le jour devient une « suppression en attente », envoyée au relais comme une saisie.
+  const maintenant = new Date().toISOString();
+  const t = { ...nouveauJour(date), supprime: true, cree_le: maintenant, modifie_le: maintenant, envoi: 'attente' };
+  S.jours.set(date, t);
+  enregistrerDansFile(() => db.ecrireJour(t));
+  planifierEnvoi(300);
+  rendu();
 }
 
 // ---------- 6. Réglages ----------
@@ -716,7 +746,11 @@ function ecranReglages() {
     h('label', { class: 'champ' }, 'Adresse du relais (se termine par /exec)',
       h('input', {
         type: 'url', value: r.relais.url, autocomplete: 'off', spellcheck: 'false', placeholder: 'https://script.google.com/macros/s/…/exec',
-        onchange: (e) => { r.relais.url = e.target.value.trim(); S.messageConnexion = null; sauverReglages(); planifierEnvoi(200); rendu(); },
+        onchange: (e) => {
+          const avant = r.relais.url;
+          r.relais.url = e.target.value.trim();
+          if (avant && avant !== r.relais.url) renvoyerTout();
+          S.messageConnexion = null; sauverReglages(); planifierEnvoi(200); rendu(); },
       })),
     h('label', { class: 'champ' }, 'Clé',
       h('input', {
@@ -800,6 +834,7 @@ function corrigerRegles(ancienne, nouvelle) {
 
 async function importer(fichier) {
   try {
+    for (const j of await db.tousLesJours()) S.jours.set(j.date, j);
     const { jours, regles, ignorees } = joursDepuisCSV(await fichier.text());
     let n = 0;
     const aEcrire = [];
@@ -842,44 +877,44 @@ function barres(valeurs, { titre, phrase, etiquettes, marques = [] }) {
 
 function ecranRapport() {
   const auj = aujourdhui();
-  const [ya, ma] = auj.split('-').map(Number);
-  if (!S.rapportMois) S.rapportMois = moisPrecedent(ya, ma);
-  const { annee, mois } = S.rapportMois;
-  const r = rapportMois([...S.jours.values()], annee, mois, {
-    regles: S.reglages.regles, aujourdhui: auj, premiere: S.reglages.premiere, fondActif: fondActif(),
+  if (!S.periode) S.periode = periodePreparee('3-mois', auj);
+  const { debut, fin } = S.periode;
+  const r = rapportPeriode([...S.jours.values()], debut, fin, {
+    regles: S.reglages.regles, aujourdhui: auj, fondActif: fondActif(),
   });
-  const cle = cleMois(annee, mois);
-  const note = S.reglages.notesRapport[cle] || '';
+  const note = S.reglages.notesRapport.courant || '';
   const phrase = (bloc) => (r.phrases.find((p) => p.bloc === bloc) || {}).texte;
-  const suivant = moisSuivant(annee, mois);
-  const peutSuivant = suivant.annee < ya || (suivant.annee === ya && suivant.mois <= ma);
-  const decalage = (new Date(Date.UTC(annee, mois - 1, 1)).getUTCDay() + 6) % 7;
-  const joursAffiches = r.calendrier.filter((c) => !c.futur).length;
+  const plusieursAnnees = new Set(r.parMois.map((m) => m.annee)).size > 1;
 
-  const cases = [];
-  for (const t of ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']) cases.push(h('div', { class: 'tete' }, t));
-  for (let i = 0; i < decalage; i++) cases.push(h('div', { class: 'jour vide' }));
-  for (const c of r.calendrier) {
-    const classes = ['jour'];
-    if (c.futur) classes.push('futur');
-    else if (!c.notee) classes.push('non-note');
-    else if (c.mal === 'migraine') classes.push('migraine');
-    else if (c.mal === 'autre') classes.push('autre');
-    cases.push(h('div', { class: classes.join(' ') },
-      h('div', { class: 'haut' }, h('span', null, String(Number(c.date.slice(8)))), c.cycle ? h('span', null, `J${c.cycle}`) : null),
-      h('div', { class: 'bas' },
-        c.notee && c.mal !== 'non' && c.intensite ? h('strong', null, String(c.intensite)) : h('span', null, !c.futur && !c.notee ? 'non noté' : ''),
-        c.medicament ? h('span', { class: 'med' }, 'Méd.') : null)));
-  }
+  const blocsMois = r.mois.map((m) => {
+    const cases = [];
+    for (const t of ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']) cases.push(h('div', { class: 'tete' }, t));
+    const decalage = (new Date(Date.UTC(m.annee, m.mois - 1, 1)).getUTCDay() + 6) % 7;
+    for (let i = 0; i < decalage; i++) cases.push(h('div', { class: 'jour vide' }));
+    for (const c of m.cases) {
+      const classes = ['jour'];
+      if (c.horsPeriode) classes.push('hors');
+      else if (c.futur) classes.push('futur');
+      else if (!c.notee) classes.push('non-note');
+      else if (c.mal === 'migraine') classes.push('migraine');
+      else if (c.mal === 'autre') classes.push('autre');
+      const visible = !c.horsPeriode && !c.futur;
+      cases.push(h('div', { class: classes.join(' ') },
+        h('div', { class: 'haut' }, h('span', null, String(Number(c.date.slice(8)))), visible && c.cycle ? h('span', null, `J${c.cycle}`) : null),
+        visible ? h('div', { class: 'bas' },
+          c.notee && c.mal !== 'non' && c.intensite ? h('strong', null, String(c.intensite)) : h('span', null, c.notee ? '' : 'non noté'),
+          c.medicament ? h('span', { class: 'med' }, 'Méd.') : null) : null));
+    }
+    return h('div', { class: 'r-bloc-mois' },
+      r.mois.length > 1 ? h('h3', null, majuscule(m.libelle)) : null,
+      h('div', { class: 'r-calendrier' }, cases));
+  });
 
-  const trois = r.troisMois;
   const fond = r.fond;
-  const nomsMeds = r.medicaments;
-
   const zone = h('textarea', {
-    class: 'pas-imprime', 'aria-label': 'À vérifier avec le neurologue', value: note, maxlength: '3000',
+    class: 'pas-imprime', 'aria-label': 'À vérifier avec le neurologue', maxlength: '3000',
     placeholder: 'Vide par défaut. Colle ici le texte préparé à part.',
-    oninput: (e) => { S.reglages.notesRapport[cle] = e.target.value; imprime.textContent = e.target.value; sauverReglages(); },
+    oninput: (e) => { S.reglages.notesRapport.courant = e.target.value; imprime.textContent = e.target.value; sauverReglages(); },
   });
   zone.value = note;
   const imprime = h('p', { class: 'seulement-imprime' }, note);
@@ -887,20 +922,20 @@ function ecranRapport() {
   const page = h('article', { class: 'rapport' },
     h('header', { class: 'r-entete' },
       h('div', null, h('h1', null, 'Suivi des migraines'),
-        h('div', { class: 'r-sous' }, `${majuscule(r.libelle)}, ${r.notes} jours notés sur ${joursAffiches}${joursAffiches < r.totalMois ? ` (mois en cours, ${r.totalMois} jours)` : ''}`))),
+        h('div', { class: 'r-sous' }, `${majuscule(r.libelle)}, ${r.notes} jours notés sur ${r.total}${r.total < r.totalPeriode ? ` (période en cours, ${r.totalPeriode} jours en tout)` : ''}`))),
     h('div', { class: 'r-chiffres' },
       ...[[r.migraine, 'jours de migraine'], [r.autre, 'jours d’autre mal de tête'], [r.avecMedicament, 'jours avec médicament contre la douleur'],
         [r.intensiteMoyenne === null ? '–' : String(r.intensiteMoyenne).replace('.', ','), 'intensité moyenne des migraines'], [r.arret, 'jours à l’arrêt']]
         .map(([v, l]) => h('div', null, h('strong', null, String(v)), h('span', null, v === 1 || v === 0 ? l.replace(/^jours /, 'jour ') : l)))),
     h('section', null,
-      h('h2', null, 'Le mois, jour par jour'),
-      h('div', { class: 'r-calendrier' }, cases),
+      h('h2', null, 'Jour par jour'),
+      blocsMois,
       h('p', { class: 'r-legende' }, 'Case foncée : migraine. Case claire : autre mal de tête. Case blanche : pas de douleur. Pointillés : jour non noté. Le chiffre est l’intensité sur 10. « Méd. » : médicament contre la douleur. J1 : premier jour des règles.')),
     h('section', { class: 'r-graphes' },
-      barres(trois.map((m) => (m.sansDonnees ? null : m.migraines)), {
-        titre: 'Sur 3 mois', phrase: 'Jours de migraine par mois.',
-        etiquettes: trois.map((m) => MOIS_COURTS[m.mois - 1]),
-        marques: trois.map((m) => (m.sansDonnees ? 'pas de données' : (m.complet ? '' : `${m.notes}/${m.total} notés`))),
+      barres(r.parMois.map((m) => (m.sansDonnees ? null : m.migraines)), {
+        titre: 'Par mois', phrase: 'Jours de migraine par mois.',
+        etiquettes: r.parMois.map((m) => `${MOIS_COURTS[m.mois - 1]}${plusieursAnnees ? ` ${String(m.annee).slice(2)}` : ''}`),
+        marques: r.parMois.map((m) => (m.sansDonnees ? 'pas de données' : (m.complet ? '' : `${m.notes}/${m.total} notés`))),
       }),
       barres(r.parSemaine, { titre: 'Jour de la semaine', phrase: phrase('semaine'), etiquettes: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'] }),
       barres(r.parCycle, {
@@ -909,7 +944,7 @@ function ecranRapport() {
       })),
     h('section', { class: 'r-trois' },
       h('div', null, h('h3', null, 'Contre la douleur'),
-        nomsMeds.length ? nomsMeds.map((m) => h('p', null, `${m.nom} (${m.type}) : ${m.jours} jour${m.jours > 1 ? 's' : ''}, ${m.prises} prise${m.prises > 1 ? 's' : ''}`)) : h('p', null, 'Aucune prise notée.'),
+        r.medicaments.length ? r.medicaments.map((m) => h('p', null, `${m.nom} (${m.type}) : ${jours(m.jours)}, ${m.prises} prise${m.prises > 1 ? 's' : ''}`)) : h('p', null, 'Aucune prise notée.'),
         h('p', null, `Soulagée à 2 h : oui ${r.soulagement.oui}, un peu ${r.soulagement['un peu']}, non ${r.soulagement.non}`)),
       fond.affiche ? h('div', null, h('h3', null, 'Traitement de fond'),
         fond.noms.length ? h('p', null, fond.noms.join(' ; ')) : null,
@@ -919,15 +954,26 @@ function ecranRapport() {
         h('p', null, `Journée normale : ${r.gene.normale}`), h('p', null, `Ralentie : ${r.gene.ralentie}`), h('p', null, `À l’arrêt : ${r.gene["à l'arrêt"]}`))),
     h('section', { class: 'r-verifier' }, h('h2', null, 'À vérifier avec le neurologue'), zone, imprime));
 
-  const barreOutils = h('div', { class: 'r-outils pas-imprime' },
-    h('button', { type: 'button', class: 'r-bouton', onclick: () => aller('jours') }, 'Fermer'),
-    h('div', { class: 'r-nav' },
-      h('button', { type: 'button', class: 'r-bouton', 'aria-label': 'Mois précédent', onclick: () => { S.rapportMois = moisPrecedent(annee, mois); rendu(); } }, '‹'),
-      h('span', null, majuscule(r.libelle)),
-      h('button', { type: 'button', class: 'r-bouton', 'aria-label': 'Mois suivant', disabled: !peutSuivant, onclick: () => { S.rapportMois = suivant; rendu(); } }, '›')),
-    h('button', { type: 'button', class: 'r-bouton fort', onclick: () => window.print() }, 'Imprimer ou PDF'));
+  const choisir = (p) => { S.periode = p; rendu(); };
+  const prepare = (nom, libelle) => {
+    const p = periodePreparee(nom, auj);
+    const actif = p.debut === debut && p.fin === fin;
+    return h('button', { type: 'button', class: `r-bouton${actif ? ' actif' : ''}`, 'aria-pressed': String(actif), onclick: () => choisir(p) }, libelle);
+  };
+  const champDate = (libelle, valeur, auChangement) => h('label', { class: 'r-date' }, libelle,
+    h('input', { type: 'date', value: valeur, max: auj, onchange: (e) => { if (e.target.value) auChangement(e.target.value); } }));
 
-  const conteneur = h('div', { class: 'r-page' }, barreOutils, page);
+  const outils = h('div', { class: 'r-outils pas-imprime' },
+    h('div', { class: 'r-ligne' },
+      h('button', { type: 'button', class: 'r-bouton', onclick: () => aller('jours') }, 'Fermer'),
+      h('button', { type: 'button', class: 'r-bouton fort', onclick: () => window.print() }, 'Imprimer ou PDF')),
+    h('div', { class: 'r-titre-outils' }, 'Période du rapport'),
+    h('div', { class: 'r-ligne' }, prepare('mois-dernier', 'Mois dernier'), prepare('3-mois', '3 mois'), prepare('6-mois', '6 mois'), prepare('12-mois', '12 mois')),
+    h('div', { class: 'r-ligne' },
+      champDate('Du', debut, (v) => choisir({ debut: v, fin: v > fin ? v : fin })),
+      champDate('Au', fin, (v) => choisir({ debut: v < debut ? v : debut, fin: v }))));
+
+  const conteneur = h('div', { class: 'r-page' }, outils, page);
   requestAnimationFrame(() => {
     for (const b of conteneur.querySelectorAll('.barre')) b.style.height = `${Math.max(Number(b.dataset.h) * 0.8, b.classList.contains('absente') ? 0 : 2)}px`;
   });
@@ -948,6 +994,7 @@ async function demarrer() {
     S.reglages.premiere = aujourdhui();
     sauverReglages();
   }
+  surEffacement((d) => { const j = S.jours.get(d); if (j && j.supprime) S.jours.delete(d); });
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   // L'état d'envoi est mis à jour sur place : on ne redessine pas l'écran pendant une saisie.
   surEtat((e) => {

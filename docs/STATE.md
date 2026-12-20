@@ -9,8 +9,9 @@
 - Cahier des charges `docs/brief.md`, écrans validés `docs/maquette/`
 - Page complète dans `site/` : accueil, écrans 2 à 4, remarque dictée, fin, crise, Mes jours, réglages, rapport du mois, import CSV, hors ligne
 - Relais `apps-script/Code.gs` (clé, validation, une ligne par jour, écriture seule), installé dans le compte du porteur du projet
-- 33 tests `node --test` (dates, cycle, rapport, CSV, relais) ; parcours complet vérifié dans un navigateur en taille téléphone
-- Publication par GitHub Actions, tests obligatoires avant publication
+- 38 tests `node --test` (dates, cycle, rapport, CSV, relais) ; parcours vérifiés en navigateur ; publication GitHub Actions après tests
+- Connexion au tableau testée avec succès sur le Pixel 9 ; dictée : micro à autoriser dans Chrome (clavier en secours)
+- Suppression d'un jour (MIG-D15) et rapport sur une période (MIG-D14)
 
 ## 🚧 En cours
 - Premier essai réel sur le Pixel 9, puis sur le Pixel 10
@@ -21,7 +22,8 @@
 3. Une semaine d'essai réel, puis corrections
 
 ## 🙋 Ce qui attend le porteur du projet
-- Coller l'adresse `/exec` et la clé dans Réglages → Connexion au tableau, puis « Tester »
+- Mettre à jour le script (Déployer → Gérer les déploiements → Nouvelle version) pour les suppressions
+- Sur son Pixel 10 : adresse `/exec` et clé, « Tester »
 - Ajouter les médicaments et le traitement de fond dans les réglages
 - Installer la page (Chrome → Ajouter à l'écran d'accueil)
 
@@ -35,9 +37,9 @@
 - MIG-D08 — Routine du soir = parcours principal ; crise = raccourci facultatif
 - MIG-D09 — Données pour le neurologue (autre mal de tête, gêne, signes avant, fond) ; sommeil et stress 1 à 5
 - MIG-D10 — Dose habituelle fixée dans les réglages ; un geste = une prise
-- MIG-D11 — Google Sheet et Apps Script dans le compte du porteur du projet
-- MIG-D12 — Essais sur un Pixel 9, puis vérification sur le Pixel 10
+- MIG-D11 — Tableau et script dans le compte du porteur du projet ; MIG-D12 — essais Pixel 9 puis Pixel 10
 - MIG-D13 — Urgence : étapes 0 à 4 construites d'un coup, validation par l'usage réel
+- MIG-D14 — Rapport sur une période au choix ; MIG-D15 — suppression d'un jour, nouvelle adresse de relais = tout renvoyer
 
 ## ❓ Questions ouvertes
-- Envoi direct de Chrome mobile vers Apps Script : à confirmer par « Tester » (sinon relais Cloudflare)
+- Dictée par le bouton de la page : à confirmer une fois le micro autorisé

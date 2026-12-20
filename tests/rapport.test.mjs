@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { nouveauJour } from '../site/js/logique.mjs';
-import { datesDuMois, rapportMois, trancheCycle } from '../site/js/rapport.mjs';
+import { datesDuMois, libellePeriode, moisCouverts, periodePreparee, rapportMois, rapportPeriode, trancheCycle } from '../site/js/rapport.mjs';
 
 const A = { med_id: 'a', nom: 'Médicament A', dose: '1 comprimé', type: 'triptan' };
 const B = { med_id: 'b', nom: 'Médicament B', dose: '1 comprimé', type: 'ains' };
@@ -22,7 +22,7 @@ const jours = [
 
 test('chiffres du mois', () => {
   const r = rapportMois(jours, 2026, 11, { regles, aujourdhui: '2026-12-20', premiere: '2026-11-01' });
-  assert.equal(r.totalMois, 30);
+  assert.equal(r.total, 30);
   assert.equal(r.notes, 7);
   assert.equal(r.migraine, 4);
   assert.equal(r.autre, 1, 'un autre mal de tête n’est pas une migraine');
@@ -67,9 +67,10 @@ test('pas de phrase quand le maximum est partagé', () => {
   assert.equal(r.phrases.length, 0);
 });
 
-test('sur 3 mois : un mois sans données ou incomplet est signalé, jamais affiché comme zéro', () => {
+test('par mois : un mois sans données ou incomplet est signalé, jamais affiché comme zéro', () => {
   const r = rapportMois(jours, 2026, 11, { regles, aujourdhui: '2026-12-20', premiere: '2026-11-01' });
-  const [sept, oct, nov] = r.troisMois;
+  const [sept, oct, nov] = r.parMois;
+  assert.equal(r.parMois.length, 3);
   assert.equal(sept.sansDonnees, true);
   assert.equal(oct.sansDonnees, true);
   assert.equal(nov.complet, false);
@@ -92,4 +93,30 @@ test('calendrier : jours non notés distincts des jours sans douleur, futur excl
 test('tranches du cycle', () => {
   assert.deepEqual([1, 7, 8, 14, 15, 21, 22, 60].map(trancheCycle), [0, 0, 1, 1, 2, 2, 3, 3]);
   assert.equal(trancheCycle(null), null);
+});
+
+test('période sur deux mois : totaux, calendrier par mois, jours hors période', () => {
+  const r = rapportPeriode(jours, '2026-11-10', '2026-12-31', { regles, aujourdhui: '2026-12-20' });
+  assert.equal(r.total, 41); // 10 nov au 20 déc
+  assert.equal(r.totalPeriode, 52);
+  assert.equal(r.migraine, 3); // le 7 novembre est hors période
+  assert.deepEqual(r.mois.map((m) => m.libelle), ['novembre 2026', 'décembre 2026']);
+  assert.equal(r.mois[0].cases.filter((c) => c.horsPeriode).length, 9);
+  assert.equal(r.mois[0].cases.find((c) => c.date === '2026-11-07').notee, false);
+  assert.deepEqual(r.parMois.map((m) => [m.mois, m.total, m.migraines, m.sansDonnees]), [[10, 31, 0, true], [11, 21, 3, false], [12, 20, 0, true]]);
+  assert.equal(r.libelle, 'du 10 novembre au 31 décembre 2026');
+});
+
+test('dates inversées remises dans l’ordre ; période entièrement future vide', () => {
+  assert.equal(rapportPeriode(jours, '2026-11-30', '2026-11-01', { aujourdhui: '2026-12-20' }).total, 30);
+  assert.equal(rapportPeriode(jours, '2027-01-01', '2027-01-31', { aujourdhui: '2026-12-20' }).total, 0);
+});
+
+test('périodes toutes faites et libellés', () => {
+  assert.deepEqual(periodePreparee('mois-dernier', '2027-01-15'), { debut: '2026-12-01', fin: '2026-12-31' });
+  assert.deepEqual(periodePreparee('3-mois', '2027-01-15'), { debut: '2026-11-01', fin: '2027-01-15' });
+  assert.deepEqual(periodePreparee('ce-mois', '2028-02-29'), { debut: '2028-02-01', fin: '2028-02-29' });
+  assert.deepEqual(moisCouverts('2026-11-15', '2027-01-02').map((m) => m.mois), [11, 12, 1]);
+  assert.equal(libellePeriode('2026-11-01', '2026-11-30'), 'novembre 2026');
+  assert.equal(libellePeriode('2026-11-01', '2027-01-15'), 'du 1er novembre 2026 au 15 janvier 2027');
 });

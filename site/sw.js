@@ -1,5 +1,5 @@
 // Service worker : la page s'ouvre et enregistre hors ligne. Les envois au relais ne passent pas par le cache.
-const VERSION = 'jds-v1';
+const VERSION = 'jds-v2';
 const FICHIERS = [
   './', './index.html', './manifest.webmanifest',
   './css/app.css', './css/rapport.css',

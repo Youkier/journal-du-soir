@@ -21,7 +21,7 @@ Une page web installable sur Android (PWA) pour noter chaque soir les maux de t�
 | `apps-script/Code.gs` (Google Apps Script) | Relais : vérifie la clé, écrit dans le tableau |
 | Google Sheet, dans le compte du porteur du projet | Sauvegarde et source pour l'analyse |
 
-Le relais **écrit et ne lit jamais** : aucune réponse ne contient de donnée du tableau.
+Le relais **écrit et ne lit jamais** : aucune réponse ne contient de donnée du tableau. Il peut aussi supprimer la ligne d'un jour effacé sur le téléphone (MIG-D15). Le téléphone est la source ; le tableau en est la copie. Si l'adresse du relais change, tous les jours sont renvoyés.
 
 ## 3. Écrans
 
@@ -59,7 +59,7 @@ La ligne du traitement de fond n'apparaît que s'il est renseigné et actif dans
 
 ### 5. Mes jours (`F5Jours`)
 
-Calendrier du mois : migraine, autre mal de tête, pas de douleur, jour oublié, aujourd'hui, jours futurs. Toucher un jour passé pour le remplir ou le corriger. Accès au rapport du mois.
+Calendrier du mois : migraine, autre mal de tête, pas de douleur, jour oublié, aujourd'hui, jours futurs. Toucher un jour passé pour le remplir ou le corriger, ou le **supprimer** s'il a été saisi par erreur (avec confirmation ; la ligne est aussi retirée du tableau, MIG-D15). Accès au rapport.
 
 ### 6. Réglages (`F6Reglages`)
 
@@ -152,14 +152,14 @@ Onglet `Jours`, colonnes dans cet ordre :
 - Nom affiché et icône neutres : « Journal du soir ».
 - Aucun conseil médical, aucune alerte de seuil, aucun diagnostic.
 
-## 7. Rapport du mois
+## 7. Rapport pour le neurologue
 
-Calculé **par la page**, à partir de la copie locale. Aucune IA. Une page A4 claire, conforme à la maquette, à imprimer ou enregistrer en PDF depuis Android.
+Sur une **période au choix** (MIG-D14) : mois dernier, 3, 6 ou 12 mois, ou dates libres « du … au … ». Calculé **par la page**, à partir de la copie locale. Aucune IA. Une page A4 claire, conforme à la maquette, à imprimer ou enregistrer en PDF depuis Android.
 
-- **En-tête** : jours notés sur le total du mois.
+- **En-tête** : période, jours notés sur le total de la période (le futur ne compte pas).
 - **Chiffres** : jours de migraine, jours d'autre mal de tête, jours avec médicament contre la douleur (y compris sans douleur), intensité moyenne des migraines, jours à l'arrêt.
-- **Calendrier** : intensité, prise, jour du cycle. Les jours non notés se distinguent des jours sans douleur.
-- **Trois graphiques, tous en nombre de jours de migraine** : sur 3 mois, par jour de la semaine, par moment du cycle (J1 à J7, J8 à J14, J15 à J21, J22 et plus). Un mois sans données ou incomplet est signalé, jamais affiché comme zéro.
+- **Calendrier** : un bloc par mois, jours hors période grisés ; intensité, prise, jour du cycle. Les jours non notés se distinguent des jours sans douleur.
+- **Trois graphiques, tous en nombre de jours de migraine** : par mois (au moins 3 mois), par jour de la semaine, par moment du cycle (J1 à J7, J8 à J14, J15 à J21, J22 et plus). Un mois sans données ou incomplet est signalé, jamais affiché comme zéro.
 - **Contre la douleur** : par médicament, nombre de jours et de prises ; soulagement à 2 h.
 - **Traitement de fond** : jours pris, pas pris, non notés ; première et dernière prise notées. « Non noté » n'est jamais compté comme « pas pris ».
 - **Jours de migraine** : journées normales, ralenties, à l'arrêt.

@@ -1,12 +1,16 @@
 // File d'attente : un jour reste « en attente » jusqu'à la confirmation du relais.
 import { versLigne } from './logique.mjs';
-import { ecrireJour, lireJour, lireReglages, tousLesJours } from './stockage.mjs';
+import { ecrireJour, effacerJour, lireJour, lireReglages, tousLesJours } from './stockage.mjs';
 
 export const RE_RELAIS = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
 
 let enCours = null;
 let etat = { code: 'inconnu', attente: 0 };
 const abonnes = new Set();
+
+let quandEfface = () => {};
+/** Prévenu quand une suppression a été confirmée par le relais. */
+export function surEffacement(f) { quandEfface = f; }
 
 export function surEtat(f) { abonnes.add(f); f(etat); return () => abonnes.delete(f); }
 function publier(e) { etat = e; for (const f of abonnes) f(e); }
@@ -48,27 +52,34 @@ async function envoyerTout() {
   if (!relaisRegle(reglages.relais)) return publier({ code: 'non_regle', attente: attente.length });
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return publier({ code: 'reseau', attente: attente.length });
   let reste = attente.length;
+  let probleme = null;
   for (const j of attente) {
     let r;
+    const corps = j.supprime
+      ? { action: 'supprimer', date: j.date, modifie_le: j.modifie_le }
+      : { action: 'jour', jour: versLigne(j, reglages.regles) };
     try {
-      r = await poster(reglages.relais, { action: 'jour', jour: versLigne(j, reglages.regles) });
+      r = await poster(reglages.relais, corps);
     } catch {
       return publier({ code: 'reseau', attente: reste });
     }
     if (!r || !r.ok) {
-      return publier({ code: r && r.erreur === 'cle' ? 'cle' : 'refuse', attente: reste });
+      if (r && r.erreur === 'cle') return publier({ code: 'cle', attente: reste });
+      // Un jour refusé ne bloque pas les autres ; il reste en attente.
+      probleme = j.supprime && r && r.erreur === 'action' ? 'relais_ancien' : 'refuse';
+      continue;
     }
     // Marquer envoyé seulement si le jour n'a pas changé pendant l'envoi.
     const actuel = await lireJour(j.date);
     if (actuel && actuel.modifie_le === j.modifie_le) {
-      actuel.envoi = 'envoye';
-      await ecrireJour(actuel);
+      if (j.supprime) { await effacerJour(j.date); quandEfface(j.date); }
+      else { actuel.envoi = 'envoye'; await ecrireJour(actuel); }
     }
     reste--;
   }
   const encore = (await tousLesJours()).filter((j) => j.envoi !== 'envoye').length;
-  publier({ code: 'ok', attente: encore });
-  return encore ? envoyerTout() : undefined;
+  publier({ code: probleme || 'ok', attente: encore });
+  return encore && !probleme ? envoyerTout() : undefined;
 }
 
 /** Lance l'envoi de tout ce qui attend. Un seul envoi à la fois. */

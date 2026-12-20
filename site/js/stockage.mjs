@@ -30,6 +30,7 @@ function requete(magasin, mode, action) {
 export const lireJour = (date) => requete('jours', 'readonly', (s) => s.get(date));
 export const tousLesJours = () => requete('jours', 'readonly', (s) => s.getAll());
 export const ecrireJour = (jour) => requete('jours', 'readwrite', (s) => s.put(jour));
+export const effacerJour = (date) => requete('jours', 'readwrite', (s) => s.delete(date));
 
 export function ecrireJours(jours) {
   return requete('jours', 'readwrite', (s) => { for (const j of jours) s.put(j); });

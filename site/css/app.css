@@ -201,3 +201,7 @@ label.champ { display: flex; flex-direction: column; gap: 6px; font-size: 15px; 
 
 .masque { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.supprimer {
+  min-height: 48px; padding: 0 14px; margin: -6px -8px 0 0; border-radius: 12px; border: 1.5px solid var(--migraine);
+  background: transparent; color: var(--migraine); font-size: 16px; flex: none;
+}

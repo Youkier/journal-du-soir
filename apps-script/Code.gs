@@ -3,7 +3,7 @@
  *
  * - Vérifie la clé (propriété du script CLE) avant toute chose.
  * - Valide chaque champ ; refuse tout le reste.
- * - Écrit une ligne par jour (la date est la clé) dans l'onglet « Jours ».
+ * - Écrit une ligne par jour (la date est la clé) dans l'onglet « Jours », ou la supprime.
  * - N'envoie JAMAIS de donnée du tableau dans ses réponses.
  *
  * Aucune donnée personnelle ici : la clé est dans les propriétés du script.
@@ -56,6 +56,10 @@ function doPost(e) {
     var attendue = PropertiesService.getScriptProperties().getProperty('CLE');
     if (!cleValide_(corps && corps.cle, attendue)) return repondre_({ ok: false, erreur: 'cle' });
     if (corps.action === 'test') return repondre_({ ok: true });
+    if (corps.action === 'supprimer') {
+      if (!dateValide_(corps.date) || !horodatageValide_(corps.modifie_le)) throw new Error('supprimer');
+      return repondre_({ ok: true, date: corps.date, resultat: supprimer_(corps.date, corps.modifie_le) });
+    }
     if (corps.action !== 'jour') return repondre_({ ok: false, erreur: 'action' });
     var ligne = validerJour_(corps.jour);
     var resultat = ecrire_(ligne);
@@ -91,6 +95,10 @@ function dateValide_(s) {
   return d.getUTCFullYear() === p[0] && d.getUTCMonth() === p[1] - 1 && d.getUTCDate() === p[2];
 }
 
+function horodatageValide_(s) {
+  return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(s);
+}
+
 /** Valide un jour reçu et renvoie la ligne, dans l'ordre des colonnes. Lève une erreur sinon. */
 function validerJour_(jour) {
   if (!jour || typeof jour !== 'object' || Array.isArray(jour)) throw new Error('jour');
@@ -103,7 +111,7 @@ function validerJour_(jour) {
       return v;
     }
     if (col === 'cree_le' || col === 'modifie_le') {
-      if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(v)) throw new Error(col);
+      if (!horodatageValide_(v)) throw new Error(col);
       return v;
     }
     if (v === '') {
@@ -151,29 +159,50 @@ function feuille_() {
   return f;
 }
 
+/** Rang de la ligne d'une date, ou -1. */
+function trouverRang_(f, date) {
+  var derniere = f.getLastRow();
+  if (derniere < 2) return -1;
+  var dates = f.getRange(2, 1, derniere - 1, 1).getDisplayValues();
+  for (var i = 0; i < dates.length; i++) if (dates[i][0] === date) return i + 2;
+  return -1;
+}
+
 /** Remplace la ligne du jour, ou l'ajoute. La version au modifie_le le plus récent gagne. */
 function ecrire_(ligne) {
   var verrou = LockService.getScriptLock();
   verrou.waitLock(15000);
   try {
     var f = feuille_();
-    var derniere = f.getLastRow();
-    var rang = -1;
-    if (derniere >= 2) {
-      var dates = f.getRange(2, 1, derniere - 1, 1).getDisplayValues();
-      for (var i = 0; i < dates.length; i++) if (dates[i][0] === ligne[0]) { rang = i + 2; break; }
-    }
+    var rang = trouverRang_(f, ligne[0]);
     var iModif = COLONNES.indexOf('modifie_le');
     if (rang > 0) {
       var actuel = f.getRange(rang, iModif + 1).getDisplayValue();
       if (actuel && actuel > ligne[iModif]) return 'deja_plus_recent';
     } else {
-      rang = derniere + 1;
+      rang = f.getLastRow() + 1;
     }
     var plage = f.getRange(rang, 1, 1, COLONNES.length);
     plage.setNumberFormats([COLONNES.map(function (c) { return COLONNES_NOMBRES.indexOf(c) >= 0 ? '0' : '@'; })]);
     plage.setValues([ligne]);
     return 'ecrit';
+  } finally {
+    verrou.releaseLock();
+  }
+}
+
+/** Supprime la ligne d'un jour saisi par erreur, sauf si une version plus récente existe. */
+function supprimer_(date, modifie_le) {
+  var verrou = LockService.getScriptLock();
+  verrou.waitLock(15000);
+  try {
+    var f = feuille_();
+    var rang = trouverRang_(f, date);
+    if (rang < 0) return 'absent';
+    var actuel = f.getRange(rang, COLONNES.indexOf('modifie_le') + 1).getDisplayValue();
+    if (actuel && actuel > modifie_le) return 'deja_plus_recent';
+    f.deleteRow(rang);
+    return 'supprime';
   } finally {
     verrou.releaseLock();
   }
