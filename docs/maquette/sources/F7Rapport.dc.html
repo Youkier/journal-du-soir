@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport du mois</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+body{margin:0}
+a{color:#2F5D45}a:hover{color:#1E4030}
+</style>
+</helmet>
+<div style="width: 794px; height: 1123px; box-sizing: border-box; padding: 40px 56px 32px; background: #FFFFFF; color: #1B211E; font-family: 'Atkinson Hyperlegible', sans-serif; display: flex; flex-direction: column; gap: 18px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end"><div><h1 style="margin: 0; font-size: 32px; line-height: 1.15">Suivi des migraines</h1><div style="font-size: 18px; line-height: 1.4; color: #4F5A54">Novembre 2026, 30 jours notés sur 30</div></div><div style="padding: 5px 12px; border: 1.5px solid #8A4B16; border-radius: 8px; color: #8A4B16; font-size: 15px; font-weight: 700">Exemple, données fictives</div></div>
+  <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; padding: 12px 0; border-top: 2px solid #1B211E; border-bottom: 1px solid #B9C1BC"><sc-for list="{{chiffres}}" as="c" hint-placeholder-count="5"><div><div style="font-size: 34px; line-height: 1.1; font-weight: 700">{{c.n}}</div><div style="font-size: 14px; line-height: 1.3; color: #4F5A54">{{c.t}}</div></div></sc-for></div>
+  <div style="display: flex; flex-direction: column; gap: 7px"><h2 style="margin: 0; font-size: 18px">Le mois, jour par jour</h2>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px"><sc-for list="{{entetes}}" as="e" hint-placeholder-count="7"><div style="font-size: 13px; color: #4F5A54">{{e.t}}</div></sc-for><sc-for list="{{cases}}" as="d" hint-placeholder-count="36"><div style="height: 43px; box-sizing: border-box; padding: 3px 7px; border-radius: 6px; border: 1px solid {{d.bd}}; background: {{d.bg}}; color: {{d.fg}}; display: flex; flex-direction: column; justify-content: space-between"><div style="display: flex; justify-content: space-between; font-size: 12px"><span>{{d.j}}</span><span style="font-weight: {{d.cw}}">{{d.c}}</span></div><div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; line-height: 1; font-weight: 700"><span>{{d.i}}</span><span style="font-size: 12px">{{d.m}}</span></div></div></sc-for></div>
+    <div style="font-size: 13px; line-height: 1.4; color: #4F5A54">Case foncée : migraine. Case claire : autre mal de tête. Le chiffre est l’intensité sur 10. « Méd. » : médicament contre la douleur. J1 : premier jour des règles.</div></div>
+  <div style="display: grid; grid-template-columns: 3fr 5fr 4fr; gap: 28px">
+    <div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 18px">Sur 3 mois</h2><div style="display: flex; align-items: flex-end; gap: 6px; height: 74px; border-bottom: 1px solid #1B211E"><sc-for list="{{mois}}" as="s" hint-placeholder-count="3"><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 14px; font-weight: 700"><span>{{s.n}}</span><div style="width: 100%; height: {{s.h}}px; background: #9A5A22"></div></div></sc-for></div><div style="display: flex; gap: 6px"><sc-for list="{{mois}}" as="s" hint-placeholder-count="3"><div style="flex: 1; text-align: center; font-size: 13px; line-height: 1.2; color: #4F5A54">{{s.t}}</div></sc-for></div><div style="font-size: 15px; line-height: 1.45">Jours de migraine par mois.</div></div>
+    <div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 18px">Jour de la semaine</h2><div style="display: flex; align-items: flex-end; gap: 6px; height: 74px; border-bottom: 1px solid #1B211E"><sc-for list="{{semaine}}" as="s" hint-placeholder-count="7"><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 14px; font-weight: 700"><span>{{s.n}}</span><div style="width: 100%; height: {{s.h}}px; background: #9A5A22"></div></div></sc-for></div><div style="display: flex; gap: 6px"><sc-for list="{{semaine}}" as="s" hint-placeholder-count="7"><div style="flex: 1; text-align: center; font-size: 13px; line-height: 1.2; color: #4F5A54">{{s.t}}</div></sc-for></div><div style="font-size: 15px; line-height: 1.45">4 des 8 migraines sont des samedis.</div></div>
+    <div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 18px">Moment du cycle</h2><div style="display: flex; align-items: flex-end; gap: 6px; height: 74px; border-bottom: 1px solid #1B211E"><sc-for list="{{cycle}}" as="s" hint-placeholder-count="4"><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 14px; font-weight: 700"><span>{{s.n}}</span><div style="width: 100%; height: {{s.h}}px; background: #9A5A22"></div></div></sc-for></div><div style="display: flex; gap: 6px"><sc-for list="{{cycle}}" as="s" hint-placeholder-count="4"><div style="flex: 1; text-align: center; font-size: 13px; line-height: 1.2; color: #4F5A54">{{s.t}}</div></sc-for></div><div style="font-size: 15px; line-height: 1.45">3 des 8 migraines de J1 à J7.</div></div>
+  </div>
+  <div style="display: grid; grid-template-columns: 6fr 5fr 4fr; gap: 24px; padding-top: 12px; border-top: 1px solid #B9C1BC">
+    <div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 18px">Contre la douleur</h2><div style="font-size: 15px; line-height: 1.45">A (triptan) : 5 jours, 6 prises<br>B (anti-inflam.) : 2 jours, 2 prises<br>Soulagée à 2 h : oui 4, un peu 1, non 1</div></div>
+    <div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 18px">Traitement de fond</h2><div style="font-size: 15px; line-height: 1.45">[Nom, dose]<br>Pris 27 jours, pas pris 2, non noté 1<br>Première prise notée : 1er octobre</div></div>
+    <div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 18px">Jours de migraine</h2><div style="font-size: 15px; line-height: 1.45">Journée normale : 1<br>Ralentie : 5<br>À l’arrêt : 2</div></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 5px; margin-top: auto; padding-top: 12px; border-top: 1px solid #B9C1BC"><h2 style="margin: 0; font-size: 18px">À vérifier avec le neurologue</h2><div style="font-size: 15px; line-height: 1.45">Les samedis reviennent souvent, mais un seul mois ne permet pas de conclure. Deux migraines ont été précédées d’une vue perturbée.</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":794,"height":1123}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mig = { 7: 6, 9: 7, 10: 8, 11: 5, 14: 6, 18: 4, 21: 7, 28: 5 }, aut = { 4: 3, 17: 4, 25: 2 }, med = [7, 9, 10, 11, 14, 17, 21];
+    const noms = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'], jc = d => d >= 10 ? d - 9 : d + 19, wd = d => (d + 5) % 7;
+    const cases = [];
+    for (let k = 0; k < 6; k++) cases.push({ j: '', c: '', i: '', m: '', bg: 'transparent', bd: 'transparent', fg: '#1B211E', cw: 400 });
+    for (let d = 1; d <= 30; d++) {
+      const m = mig[d], a = aut[d];
+      cases.push({ j: d, c: 'J' + jc(d), cw: jc(d) === 1 ? 700 : 400, i: m || a || '', m: med.includes(d) ? 'Méd.' : '', bg: m ? '#7A4216' : a ? '#EBD3BC' : '#FFFFFF', bd: m ? '#7A4216' : a ? '#C9A07A' : '#B9C1BC', fg: m ? '#FFFFFF' : a ? '#3B2410' : '#3F4944' });
+    }
+    const j = Object.keys(mig).map(Number), n = f => j.filter(f).length;
+    return {
+      entetes: noms.map(t => ({ t })), cases,
+      mois: [['Sept.', 10], ['Oct.', 9], ['Nov.', j.length]].map(([t, v]) => ({ t, n: v, h: v * 5 })),
+      semaine: noms.map((t, k) => { const v = n(d => wd(d) === k); return { t, n: v, h: v * 13 }; }),
+      cycle: [['J1 à J7', 1, 7], ['J8 à J14', 8, 14], ['J15 à J21', 15, 21], ['J22 et +', 22, 99]].map(([t, a, b]) => { const v = n(d => jc(d) >= a && jc(d) <= b); return { t, n: v, h: v * 13 }; }),
+      chiffres: [{ n: j.length, t: 'jours de migraine' }, { n: Object.keys(aut).length, t: 'jours d’autre mal de tête' }, { n: med.length, t: 'jours avec médicament contre la douleur' }, { n: j.reduce((x, d) => x + mig[d], 0) / j.length, t: 'intensité moyenne des migraines' }, { n: 2, t: 'jours à l’arrêt' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

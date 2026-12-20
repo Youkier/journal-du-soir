@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+body{margin:0}
+a{color:#A8C9B0}a:hover{color:#C2DBC8}
+</style>
+</helmet>
+<div style="width: 412px; height: 892px; overflow-y: auto; gap: 16px; box-sizing: border-box; padding: 28px 24px 24px; background: #151A18; color: #DDE3DC; font-family: 'Atkinson Hyperlegible', sans-serif; display: flex; flex-direction: column; justify-content: space-between">
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; justify-content: space-between; align-items: center"><div style="font-size: 16px; color: #A3AFA7">Journal du soir</div><a href="F6Reglages.dc.html" aria-label="Réglages" style="width: 48px; height: 48px; margin: -8px -8px -8px 0; color: #A3AFA7; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.6"></circle><circle cx="8" cy="17" r="2.6"></circle></svg></a></div>
+    <div><h1 style="margin: 0; font-size: 44px; line-height: 1.05">Samedi</h1><div style="font-size: 21px; line-height: 1.4; color: #A3AFA7">19 décembre<span style="display: flex; align-items: center; gap: 9px; margin-top: 4px; font-size: 17px"><span style="width: 10px; height: 10px; border-radius: 5px; background: #C3ABCF"></span>Jour 14 du cycle</span></div></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0 0 4px; font-size: 28px; line-height: 1.25">As-tu eu mal à la tête aujourd’hui ?</h2>
+    <a href="F4Journee.dc.html" style="box-sizing: border-box; border-radius: 22px; text-decoration: none; font-size: 21px; font-weight: 700; display: flex; align-items: center; justify-content: center; min-height: 96px; background: #A8C9B0; color: #14201A">Non</a>
+    <a href="F2Essentiel.dc.html" style="box-sizing: border-box; border-radius: 22px; text-decoration: none; font-size: 21px; font-weight: 700; display: flex; align-items: center; justify-content: center; min-height: 96px; background: #E0B08A; color: #2A1B10">Oui, une migraine</a>
+    <a href="F2Essentiel.dc.html" style="box-sizing: border-box; border-radius: 22px; text-decoration: none; font-size: 21px; font-weight: 700; display: flex; align-items: center; justify-content: center; min-height: 72px; background: #28312D; color: #DDE3DC">Oui, un autre mal de tête</a>
+    <a href="FCrise.dc.html" style="min-height: 48px; color: #E0B08A; text-decoration: none; font-size: 17px; display: flex; align-items: center; justify-content: center">En pleine crise ? Noter juste l’heure</a>
+  </div>
+  <a href="F5Jours.dc.html" style="min-height: 60px; padding: 0 18px; border-radius: 18px; background: #1E2522; color: #DDE3DC; text-decoration: none; display: flex; align-items: center; justify-content: space-between; font-size: 18px"><span style="display: flex; align-items: center; gap: 12px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="3"></rect><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"></path></svg>Mes jours</span><span style="color: #E0B08A; font-size: 16px">1 jour oublié</span></a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":892}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

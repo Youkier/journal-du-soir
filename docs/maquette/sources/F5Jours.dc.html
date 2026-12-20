@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mes jours</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+body{margin:0}
+a{color:#A8C9B0}a:hover{color:#C2DBC8}
+</style>
+</helmet>
+<div style="width: 412px; height: 892px; overflow-y: auto; gap: 16px; box-sizing: border-box; padding: 28px 24px 24px; background: #151A18; color: #DDE3DC; font-family: 'Atkinson Hyperlegible', sans-serif; display: flex; flex-direction: column; justify-content: space-between">
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center"><h1 style="margin: 0; font-size: 32px; line-height: 1.2">Mes jours</h1><a href="F1Accueil.dc.html" aria-label="Fermer" style="width: 48px; height: 48px; margin: -8px -8px -8px 0; color: #A3AFA7; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a></div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin: 0 -10px"><button aria-label="Mois précédent" style="width: 48px; height: 48px; border: 0; background: transparent; color: #A3AFA7; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"></path></svg></button><div style="font-size: 20px; font-weight: 700">Décembre 2026</div><button aria-label="Mois suivant" style="width: 48px; height: 48px; border: 0; background: transparent; color: #A3AFA7; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"></path></svg></button></div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+      <sc-for list="{{noms}}" as="o" hint-placeholder-count="7"><div style="text-align: center; font-size: 14px; color: #A3AFA7">{{o.t}}</div></sc-for>
+      <sc-for list="{{jours}}" as="o" hint-placeholder-count="32"><button onClick="{{o.pick}}" aria-label="{{o.lab}}" aria-pressed="{{o.on}}" style="height: 52px; padding: 0; visibility: {{o.vis}}; border-radius: 13px; border: 2px {{o.trait}} {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}; font: inherit; line-height: 1.15; cursor: pointer"><span style="display: block; font-size: 17px; font-weight: 700">{{o.j}}</span><span style="display: block; height: 15px; font-size: 13px">{{o.s}}</span></button></sc-for>
+    </div>
+    <div style="font-size: 15px; line-height: 1.45; color: #A3AFA7">Orange : migraine. Brun : autre mal de tête. Pointillés : jour oublié.</div>
+  </div>
+  <div style="padding: 18px; border-radius: 20px; background: #1E2522; display: flex; flex-direction: column; gap: 12px">
+    <div><div style="font-size: 20px; font-weight: 700">{{titre}}</div><div style="font-size: 17px; color: #BCC6BE">{{detail}}</div></div>
+    <div style="display: {{oublie}}; grid-template-columns: 2fr 3fr 4fr; gap: 8px"><a href="F4Journee.dc.html" style="min-height: 56px; border-radius: 16px; text-decoration: none; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; background: #A8C9B0; color: #14201A">Non</a><a href="F2Essentiel.dc.html" style="min-height: 56px; border-radius: 16px; text-decoration: none; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; background: #E0B08A; color: #2A1B10">Migraine</a><a href="F2Essentiel.dc.html" style="min-height: 56px; border-radius: 16px; text-decoration: none; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; background: #28312D; color: #DDE3DC; text-align: center; line-height: 1.15">Autre mal de tête</a></div>
+    <a href="F2Essentiel.dc.html" style="display: {{note}}; min-height: 56px; box-sizing: border-box; border-radius: 16px; border: 1.5px solid #4C5A53; color: #DDE3DC; text-decoration: none; font-size: 18px; font-weight: 700; align-items: center; justify-content: center">Modifier ce jour</a>
+  </div>
+  <a href="F7Rapport.dc.html" style="min-height: 64px; padding: 0 18px; border-radius: 18px; border: 1.5px solid #4C5A53; color: #DDE3DC; text-decoration: none; display: flex; align-items: center; justify-content: space-between; font-size: 18px; font-weight: 700"><span>Rapport de novembre<span style="display: block; font-size: 15px; font-weight: 400; color: #A3AFA7">Pour le neurologue</span></span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"></path></svg></a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":892}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { jour: 17 }; }
+  renderVals() {
+    const mig = { 5: 6, 6: 7, 12: 5, 16: 4 }, aut = { 9: 3 }, oublies = [17], auj = 19, sel = this.state.jour;
+    const longs = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+    const etat = d => d > auj ? 'futur' : oublies.includes(d) ? 'oublie' : d === auj ? 'auj' : mig[d] ? 'mig' : aut[d] ? 'aut' : 'ok';
+    const jours = [{ j: '', s: '', vis: 'hidden', lab: 'Vide', bg: 'transparent', bd: 'transparent', fg: '#DDE3DC', trait: 'solid', on: false, pick: () => {} }];
+    for (let d = 1; d <= 31; d++) {
+      const e = etat(d), on = d === sel;
+      jours.push({ j: d, on, vis: 'visible', lab: d + ' décembre', s: e === 'mig' ? mig[d] + '/10' : e === 'aut' ? aut[d] + '/10' : e === 'oublie' ? '?' : '',
+        bg: e === 'mig' ? '#E0B08A' : e === 'aut' ? '#5C4331' : e === 'ok' ? '#2C3A33' : 'transparent', fg: e === 'mig' ? '#2A1B10' : e === 'futur' ? '#74807A' : '#DDE3DC',
+        trait: e === 'oublie' && !on ? 'dashed' : 'solid', bd: on ? '#FFFFFF' : e === 'oublie' ? '#E0B08A' : e === 'auj' ? '#A8C9B0' : 'transparent',
+        pick: () => { if (e !== 'futur') this.setState({ jour: d }); } });
+    }
+    const e = etat(sel), vide = e === 'oublie' || e === 'auj';
+    return {
+      noms: longs.map(t => ({ t: t.slice(0, 3) })), jours,
+      titre: longs[sel % 7] + ' ' + sel + ' décembre',
+      detail: e === 'oublie' ? 'Pas encore noté. As-tu eu mal à la tête ?' : e === 'auj' ? 'Aujourd’hui. As-tu eu mal à la tête ?' : mig[sel] ? 'Migraine, ' + mig[sel] + ' sur 10.' : aut[sel] ? 'Autre mal de tête, ' + aut[sel] + ' sur 10.' : 'Pas de migraine.',
+      oublie: vide ? 'grid' : 'none', note: vide ? 'none' : 'flex'
+    };
+  }
+}
+</script>
+</body>
+</html>

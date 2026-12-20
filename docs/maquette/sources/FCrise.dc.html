@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>J’ai une migraine</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+body{margin:0}
+a{color:#A8C9B0}a:hover{color:#C2DBC8}
+</style>
+</helmet>
+<div style="width: 412px; height: 892px; overflow-y: auto; gap: 16px; box-sizing: border-box; padding: 28px 24px 24px; background: #151A18; color: #DDE3DC; font-family: 'Atkinson Hyperlegible', sans-serif; display: flex; flex-direction: column; justify-content: space-between">
+  <div style="display: flex; flex-direction: column; gap: 26px">
+    <div style="display: flex; justify-content: space-between; align-items: center"><label style="display: flex; align-items: center; gap: 12px; font-size: 17px; color: #BCC6BE">Commencée à<input type="time" aria-label="Heure de début" value="{{debut}}" onChange="{{setDebut}}" style="width: 118px; min-height: 48px; box-sizing: border-box; padding: 0 10px; border-radius: 14px; border: 1.5px solid #4C5A53; background: #1E2522; color: #DDE3DC; color-scheme: dark; font: inherit; font-size: 18px; "></label><a href="F1Accueil.dc.html" aria-label="Fermer" style="width: 48px; height: 48px; margin: -8px -8px -8px 0; color: #A3AFA7; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a></div>
+    <div style="display: flex; flex-direction: column; gap: 14px"><h1 style="margin: 0; font-size: 32px; line-height: 1.2">Tu as mal à combien ?</h1><div><div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px"><sc-for list="{{intensite}}" as="o" hint-placeholder-count="10"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" aria-label="Intensité {{o.t}} sur 10" style="min-height: 66px; padding: 0; border-radius: 14px; border: 1.5px solid {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}; font: inherit; font-size: 24px; font-weight: 700; cursor: pointer">{{o.t}}</button></sc-for></div><div style="display: flex; justify-content: space-between; margin-top: 6px; font-size: 15px; color: #A3AFA7"><span>1 = légère</span><span>10 = insupportable</span></div></div></div>
+    <div style="display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 22px">Tu as pris quelque chose ?</h2>
+      <div style="display: flex; flex-direction: column; gap: 8px"><sc-for list="{{medoc}}" as="o" hint-placeholder-count="3"><div style="display: flex; gap: 8px; align-items: stretch"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="flex: 1; min-width: 0; min-height: 62px; padding: 0 18px; border-radius: 16px; border: 1.5px solid {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}; font: inherit; font-size: 20px; font-weight: 700; text-align: left; cursor: pointer">{{o.t}}</button><input type="time" aria-label="Heure de la prise" value="{{o.h}}" onChange="{{o.setH}}" style="width: 118px; min-height: 48px; box-sizing: border-box; padding: 0 10px; border-radius: 14px; border: 1.5px solid #4C5A53; background: #1E2522; color: #DDE3DC; color-scheme: dark; font: inherit; font-size: 18px; display: {{o.vis}}"></div></sc-for></div>
+    </div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 10px"><div style="text-align: center; font-size: 16px; color: #A3AFA7">Le reste peut attendre ce soir.</div><a href="FNotee.dc.html" style="min-height: 72px; border-radius: 20px; background: #A8C9B0; color: #14201A; text-decoration: none; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center">C’est noté</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":892}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sel: {}, debut: '14:30', h: {} }; }
+  chips(key, opts, multi, hot) {
+    const cur = this.state.sel[key] || [];
+    const c = hot ? '#E0B08A' : '#A8C9B0';
+    return opts.map(t => {
+      const on = cur.includes(t);
+      return { t, on, bg: on ? c : '#1E2522', fg: on ? '#1B1A14' : '#DDE3DC', bd: on ? c : '#4C5A53',
+        pick: () => this.setState({ sel: { ...this.state.sel, [key]: on ? cur.filter(x => x !== t) : (multi ? [...cur, t] : [t]) } }) };
+    });
+  }
+  renderVals() {
+    return {
+      debut: this.state.debut, setDebut: e => this.setState({ debut: e.target.value }),
+      intensite: this.chips('intensite', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], false, true),
+      medoc: this.chips('medoc', ['Médicament A', 'Médicament B', 'Rien pour l’instant'], false).map(o => ({ ...o, h: this.state.h[o.t] || '14:30', vis: o.on && o.t.startsWith('Méd') ? 'block' : 'none', setH: e => this.setState({ h: { ...this.state.h, [o.t]: e.target.value } }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

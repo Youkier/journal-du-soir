@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ta journée, jour de migraine</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+body{margin:0}
+a{color:#A8C9B0}a:hover{color:#C2DBC8}
+</style>
+</helmet>
+<div style="width: 412px; height: 892px; overflow-y: auto; gap: 16px; box-sizing: border-box; padding: 28px 24px 24px; background: #151A18; color: #DDE3DC; font-family: 'Atkinson Hyperlegible', sans-serif; display: flex; flex-direction: column; justify-content: space-between">
+  <div style="display: flex; flex-direction: column; gap: 19px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start"><div><h1 style="margin: 0; font-size: 32px; line-height: 1.2">Ta journée</h1><div style="display: flex; align-items: center; gap: 7px; margin-top: 4px; font-size: 16px; color: #A8C9B0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Ta migraine est enregistrée</div></div><a href="F1Accueil.dc.html" aria-label="Fermer" style="width: 48px; height: 48px; margin: -8px -8px -8px 0; color: #A3AFA7; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a></div>
+    <div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 19px; font-weight: 700">Sommeil</span><span style="font-size: 15px; color: #A3AFA7">1 = très mauvais, 5 = très bon</span></div><div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px"><sc-for list="{{sommeil}}" as="o" hint-placeholder-count="5"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" aria-label="Sommeil {{o.t}} sur 5" style="min-height: 54px; padding: 0; border-radius: 14px; border: 1.5px solid {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}; font: inherit; font-size: 21px; font-weight: 700; cursor: pointer">{{o.t}}</button></sc-for></div></div>
+    <div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 19px; font-weight: 700">Stress</span><span style="font-size: 15px; color: #A3AFA7">1 = calme, 5 = très stressée</span></div><div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px"><sc-for list="{{stress}}" as="o" hint-placeholder-count="5"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" aria-label="Stress {{o.t}} sur 5" style="min-height: 54px; padding: 0; border-radius: 14px; border: 1.5px solid {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}; font: inherit; font-size: 21px; font-weight: 700; cursor: pointer">{{o.t}}</button></sc-for></div></div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="min-height: 60px; box-sizing: border-box; padding: 5px 5px 5px 16px; border-radius: 16px; background: #1E2522; display: flex; align-items: center; justify-content: space-between; gap: 12px; "><div style="font-size: 17px; line-height: 1.25">Traitement de fond<div style="font-size: 15px; color: #A3AFA7">[Nom du traitement]</div></div><div style="display: flex; gap: 6px"><button onClick="{{fondOui.pick}}" aria-pressed="{{fondOui.on}}" style="min-height: 50px; padding: 0 16px; border-radius: 13px; border: 1.5px solid {{fondOui.bd}}; background: {{fondOui.bg}}; color: {{fondOui.fg}}; font: inherit; font-size: 17px; cursor: pointer">{{fondOui.t}}</button><button onClick="{{fondNon.pick}}" aria-pressed="{{fondNon.on}}" style="min-height: 50px; padding: 0 16px; border-radius: 13px; border: 1.5px solid {{fondNon.bd}}; background: {{fondNon.bg}}; color: {{fondNon.fg}}; font: inherit; font-size: 17px; cursor: pointer">{{fondNon.t}}</button></div></div>
+      <div style="min-height: 60px; box-sizing: border-box; padding: 5px 5px 5px 16px; border-radius: 16px; background: #1E2522; display: flex; align-items: center; justify-content: space-between; gap: 12px; "><div style="font-size: 17px">Règles</div><button onClick="{{regles.pick}}" aria-pressed="{{regles.on}}" style="min-height: 50px; padding: 0 16px; border-radius: 13px; border: 1.5px solid {{regles.bd}}; background: {{regles.bg}}; color: {{regles.fg}}; font: inherit; font-size: 17px; cursor: pointer">{{regles.t}}</button></div>
+      <a href="FRemarque.dc.html" style="min-height: 60px; box-sizing: border-box; padding: 0 18px 0 16px; border-radius: 16px; background: #1E2522; color: #DDE3DC; text-decoration: none; font-size: 17px; display: flex; align-items: center; justify-content: space-between">Ajouter une remarque<span style="color: #A8C9B0; display: flex"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"></path></svg></span></a>
+    </div>
+  </div>
+  <a href="FFini.dc.html" style="min-height: 72px; border-radius: 20px; background: #A8C9B0; color: #14201A; text-decoration: none; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center">Terminer</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":892}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sommeil: 0, stress: 0, pris: {}, aucun: false, fond: '', regles: false }; }
+  btn(t, on, pick, c) { c = c || '#A8C9B0'; return { t, on, bg: on ? c : '#28312D', fg: on ? '#1B1A14' : '#DDE3DC', bd: on ? c : '#28312D', pick }; }
+  renderVals() {
+    const s = this.state, cinq = k => [1, 2, 3, 4, 5].map(n => this.btn(n, s[k] === n, () => this.setState({ [k]: s[k] === n ? 0 : n })));
+    const noms = ['Médicament A', 'Médicament B'];
+    const bascule = t => { const p = { ...s.pris }; if (t in p) delete p[t]; else p[t] = ''; this.setState({ pris: p, aucun: false }); };
+    return {
+      sommeil: cinq('sommeil'), stress: cinq('stress'),
+      medocs: [this.btn('Aucun', s.aucun, () => this.setState({ aucun: !s.aucun, pris: {} })), ...noms.map(t => this.btn(t, t in s.pris, () => bascule(t)))],
+      heures: noms.filter(t => t in s.pris).map(t => ({ t, h: s.pris[t], set: e => this.setState({ pris: { ...s.pris, [t]: e.target.value } }) })),
+      fondOui: this.btn('Pris', s.fond === 'oui', () => this.setState({ fond: s.fond === 'oui' ? '' : 'oui' })),
+      fondNon: this.btn('Pas pris', s.fond === 'non', () => this.setState({ fond: s.fond === 'non' ? '' : 'non' })),
+      regles: this.btn(s.regles ? 'Jour 1 noté' : 'Arrivées aujourd’hui', s.regles, () => this.setState({ regles: !s.regles }), '#C3ABCF')
+    };
+  }
+}
+</script>
+</body>
+</html>

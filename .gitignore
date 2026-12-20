@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+*.local
+.claude/settings.local.json
+.clasp.json
+.clasprc.json
+# Données réelles : jamais dans le dépôt
+/donnees/
+*.csv
+*.xlsx
+!tests/**/*.csv

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les détails</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+body{margin:0}
+a{color:#A8C9B0}a:hover{color:#C2DBC8}
+</style>
+</helmet>
+<div style="width: 412px; height: 892px; overflow-y: auto; gap: 16px; box-sizing: border-box; padding: 28px 24px 24px; background: #151A18; color: #DDE3DC; font-family: 'Atkinson Hyperlegible', sans-serif; display: flex; flex-direction: column; justify-content: space-between">
+  <div style="display: flex; flex-direction: column; gap: 15px">
+    <div style="display: flex; justify-content: space-between; align-items: center"><h1 style="margin: 0; font-size: 32px; line-height: 1.2">Les détails</h1><a href="F1Accueil.dc.html" aria-label="Fermer" style="width: 48px; height: 48px; margin: -8px -8px -8px 0; color: #A3AFA7; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a></div>
+    <button onClick="{{habitude}}" style="min-height: 60px; padding: 6px 16px; border: 1.5px solid #A8C9B0; border-radius: 16px; background: transparent; color: #DDE3DC; font: inherit; text-align: left; cursor: pointer"><span style="display: block; font-size: 18px; font-weight: 700; color: #A8C9B0">Comme d’habitude</span><span style="font-size: 15px; color: #BCC6BE">Reprend la douleur et les signes de la dernière fois</span></button>
+    <div style="display: flex; flex-direction: column; gap: 8px"><label style="display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 700">Début vers<input type="time" aria-label="Heure de début" value="{{debut}}" onChange="{{setDebut}}" style="width: 118px; min-height: 48px; box-sizing: border-box; padding: 0 10px; border-radius: 14px; border: 1.5px solid #4C5A53; background: #1E2522; color: #DDE3DC; color-scheme: dark; font: inherit; font-size: 18px; "></label><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px"><sc-for list="{{moment}}" as="o" hint-placeholder-count="4"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 48px; padding: 0 4px; border-radius: 14px; border: 1.5px solid {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}; font: inherit; font-size: 16px; cursor: pointer">{{o.t}}</button></sc-for></div></div>
+    <div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 18px; font-weight: 700">Durée</div><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{duree}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 48px; padding: 0 4px; border-radius: 14px; border: 1.5px solid {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}; font: inherit; font-size: 16px; cursor: pointer">{{o.t}}</button></sc-for></div></div>
+    <div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 18px; font-weight: 700">Signes avant la douleur</div><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><sc-for list="{{avant}}" as="o" hint-placeholder-count="4"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 48px; padding: 0 4px; border-radius: 14px; border: 1.5px solid {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}; font: inherit; font-size: 16px; cursor: pointer">{{o.t}}</button></sc-for></div></div>
+    <div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 18px; font-weight: 700">La douleur</div><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{type}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 48px; padding: 0 4px; border-radius: 14px; border: 1.5px solid {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}; font: inherit; font-size: 16px; cursor: pointer">{{o.t}}</button></sc-for></div><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{cote}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 48px; padding: 0 4px; border-radius: 14px; border: 1.5px solid {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}; font: inherit; font-size: 16px; cursor: pointer">{{o.t}}</button></sc-for></div></div>
+    <div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 18px; font-weight: 700">En même temps</div><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{signes}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 48px; padding: 0 4px; border-radius: 14px; border: 1.5px solid {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}; font: inherit; font-size: 16px; cursor: pointer">{{o.t}}</button></sc-for></div></div>
+  </div>
+  <a href="F4bJournee.dc.html" style="min-height: 72px; border-radius: 20px; background: #A8C9B0; color: #14201A; text-decoration: none; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center">Continuer</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":892}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { debut: '', bloc: '', duree: '', avant: [], type: '', cote: '', signes: [] }; }
+  btn(t, on, pick, c) { c = c || '#A8C9B0'; return { t, on, bg: on ? c : '#28312D', fg: on ? '#1B1A14' : '#DDE3DC', bd: on ? c : '#28312D', pick }; }
+  renderVals() {
+    const s = this.state;
+    const un = (k, o) => o.map(t => this.btn(t, s[k] === t, () => this.setState({ [k]: s[k] === t ? '' : t })));
+    const pl = (k, o, rien) => o.map(t => { const on = s[k].includes(t); return this.btn(t, on, () => this.setState({ [k]: on ? s[k].filter(x => x !== t) : t === rien ? [t] : [...s[k].filter(x => x !== rien), t] })); });
+    const bloc = h => { const n = Number(h.slice(0, 2)); return !h ? '' : n < 6 ? 'Nuit' : n < 12 ? 'Matin' : n < 18 ? 'Après-midi' : 'Soir'; };
+    return {
+      habitude: () => this.setState({ avant: ['Aucun'], type: 'Ça pulse', cote: 'Gauche', signes: ['Nausées', 'Lumière'] }),
+      debut: s.debut, setDebut: e => this.setState({ debut: e.target.value, bloc: bloc(e.target.value) }),
+      moment: ['Nuit', 'Matin', 'Après-midi', 'Soir'].map(t => this.btn(t, s.bloc === t, () => this.setState({ bloc: s.bloc === t ? '' : t, debut: '' }))),
+      duree: un('duree', ['Moins de 4 h', '4 à 12 h', 'Plus de 12 h']),
+      avant: pl('avant', ['Vue perturbée', 'Fourmillements', 'Mal à parler', 'Aucun'], 'Aucun'),
+      type: un('type', ['Ça pulse', 'Ça serre', 'Autre']), cote: un('cote', ['Gauche', 'Droite', 'Les deux']),
+      signes: pl('signes', ['Nausées', 'Lumière', 'Bruit'])
+    };
+  }
+}
+</script>
+</body>
+</html>
